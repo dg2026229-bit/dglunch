@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱 (순위 + 별 배경 + 왕관/울음 버전)
+# 두근두근 급식실 - 스트림릿 앱 (순위 + 흰 배경 노란 별 + 왕관/울음 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -7,30 +7,25 @@ import streamlit as st
 # 1. 페이지 기본 설정
 st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
-# 2. 별이 반짝이는 밤하늘 배경 만들기 (CSS)
-# CSS는 웹페이지를 꾸미는 언어야. 작은 하얀 점(별)을 여러 개 겹쳐서 타일처럼 반복해.
+# 2. 흰 배경에 노란 별 무늬 만들기 (CSS)
+# CSS는 웹페이지를 꾸미는 언어야. 노란 별(★)을 그린 작은 그림을 타일처럼 반복해.
+# (주소 안에서는 #을 %23으로 써야 해서 노란색 #FFC107을 %23FFC107로 적었어.)
 st.markdown(
     """
     <style>
-    /* 앱 전체 배경: 어두운 하늘색 + 별 점들 */
+    /* 앱 전체 배경: 흰색 + 노란 별 무늬 */
     .stApp {
-        background-color: #0b1033;
-        background-image:
-            radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
-            radial-gradient(2px 2px at 60px 120px, #ffe9a8, transparent),
-            radial-gradient(1.5px 1.5px at 110px 60px, #ffffff, transparent),
-            radial-gradient(2px 2px at 150px 160px, #ffffff, transparent),
-            radial-gradient(1.5px 1.5px at 180px 20px, #ffe9a8, transparent),
-            radial-gradient(1px 1px at 90px 180px, #ffffff, transparent);
+        background-color: #ffffff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ctext x='20' y='40' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='120' y='90' font-size='16' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='60' y='150' font-size='18' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='160' y='180' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3C/svg%3E");
         background-size: 200px 200px;
     }
     /* 윗부분 헤더를 투명하게 */
     [data-testid="stHeader"] {
         background: transparent;
     }
-    /* 글자를 밝은 색으로 (어두운 배경에서 잘 보이도록) */
+    /* 글자를 어두운 색으로 (흰 배경에서 잘 보이도록) */
     .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span, .stApp div {
-        color: #ffffff;
+        color: #222222;
     }
     /* 버튼은 밝은 배경 + 어두운 글자로 */
     .stApp button, .stApp button * {
