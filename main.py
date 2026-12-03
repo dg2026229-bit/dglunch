@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱 (세 번째 코드 + 흰 배경 노란 별)
+# 두근두근 급식실 - 스트림릿 앱 (흰 배경 + 노란 별, 사진/이름 확실히 보이는 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -7,30 +7,48 @@ import streamlit as st
 # 1. 페이지 기본 설정
 st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
-# 2. 흰 배경에 노란 별 무늬 만들기 (CSS)
-# 노란 별(★) 글자를 그린 작은 그림을 타일처럼 반복해서 배경에 깔아 줘.
-# (주소 안에서는 #을 %23으로 써야 해서 노란색 #FFC107을 %23FFC107로 적었어.)
+# 2. 꾸미기 (CSS)
+# 흰 배경 + 노란 별 무늬, 그리고 메뉴 카드(사진 + 이름) 모양
 st.markdown(
     """
     <style>
-    /* 앱 전체 배경: 흰색 + 노란 별 무늬 */
     .stApp {
         background-color: #ffffff;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ctext x='20' y='40' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='120' y='90' font-size='16' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='60' y='150' font-size='18' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='160' y='180' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3C/svg%3E");
         background-size: 200px 200px;
     }
-    /* 윗부분 헤더를 투명하게 */
     [data-testid="stHeader"] {
         background: transparent;
     }
-    /* 흰 배경이므로 글자는 어두운 색으로 */
-    .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span {
-        color: #222222;
+    /* 모든 글자를 어두운 색으로 강제 (흰 배경에서 안 보이는 문제 방지) */
+    .stApp h1, .stApp h2, .stApp h3,
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stMarkdownContainer"] * {
+        color: #222222 !important;
     }
-    /* 버튼은 밝은 배경 + 어두운 글자로 */
+    /* 버튼: 연한 노란 배경 + 어두운 글자 */
     .stApp button, .stApp button * {
         color: #222222 !important;
         background-color: #fff8e1;
+    }
+
+    /* 사진 + 이름 카드 */
+    .menu-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 10px;
+        background-color: #ffffff;
+        border: 2px solid #FFC107;
+        border-radius: 14px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .menu-card img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 10px;
     }
     </style>
     """,
@@ -49,29 +67,4 @@ menus = {
     "고등어무조림": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
     "시금치나물": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
     "미트볼데리야끼볶음": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
-    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
-}
-
-# 5. 하트 수 저장하기 (처음 한 번만 0으로 만들기)
-if "hearts" not in st.session_state:
-    st.session_state["hearts"] = {menu: 0 for menu in menus}
-
-
-# 6. 버튼을 눌렀을 때 실행될 함수
-def add_heart(menu_name):
-    # 해당 메뉴의 하트 수를 1 증가시킨다.
-    st.session_state["hearts"][menu_name] += 1
-
-
-# 7. 하트 수가 많은 순서대로 메뉴 정렬하기
-hearts = st.session_state["hearts"]
-# 하트 수에 -를 붙여서 큰 수가 앞에 오게 정렬해. (같으면 원래 순서 유지)
-sorted_menus = sorted(menus.keys(), key=lambda m: -hearts[m])
-
-# 가장 많은 하트 수와 가장 적은 하트 수 구하기
-max_heart = max(hearts.values())
-min_heart = min(hearts.values())
-
-# 8. 순위대로 한 줄씩 보여 주기
-rank = 0            # 현재 순위
-prev_count = None   # 바로 앞 메
+    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64f
