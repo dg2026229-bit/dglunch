@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱 (순위 + 별 배경 + 왕관/울음 버전)
+# 두근두근 급식실 - 스트림릿 앱 (흰 배경 + 노란 별 + 1등 핑크 테두리 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -7,116 +7,46 @@ import streamlit as st
 # 1. 페이지 기본 설정
 st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
-# 2. 별이 반짝이는 밤하늘 배경 만들기 (CSS)
-# CSS는 웹페이지를 꾸미는 언어야. 작은 하얀 점(별)을 여러 개 겹쳐서 타일처럼 반복해.
+# 2. 꾸미기 (CSS)
+# CSS는 웹페이지를 꾸미는 언어야.
+# - 배경: 흰색 + 노란 별(★) 무늬를 타일처럼 반복
+# - 1등 줄: 핑크색 테두리 + 깜빡이며 빛나는 효과
+#   (주소 안에서 #은 %23으로 써야 해서 노란색 #FFC107을 %23FFC107로 적었어.)
 st.markdown(
     """
     <style>
-    /* 앱 전체 배경: 어두운 하늘색 + 별 점들 */
+    /* 앱 전체 배경: 흰색 + 노란 별 무늬 */
     .stApp {
-        background-color: #0b1033;
-        background-image:
-            radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
-            radial-gradient(2px 2px at 60px 120px, #ffe9a8, transparent),
-            radial-gradient(1.5px 1.5px at 110px 60px, #ffffff, transparent),
-            radial-gradient(2px 2px at 150px 160px, #ffffff, transparent),
-            radial-gradient(1.5px 1.5px at 180px 20px, #ffe9a8, transparent),
-            radial-gradient(1px 1px at 90px 180px, #ffffff, transparent);
+        background-color: #ffffff;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ctext x='20' y='40' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='120' y='90' font-size='16' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='60' y='150' font-size='18' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='160' y='180' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3C/svg%3E");
         background-size: 200px 200px;
     }
     /* 윗부분 헤더를 투명하게 */
     [data-testid="stHeader"] {
         background: transparent;
     }
-    /* 글자를 밝은 색으로 (어두운 배경에서 잘 보이도록) */
+    /* 흰 배경이므로 글자는 어두운 색으로 */
     .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span, .stApp div {
-        color: #ffffff;
+        color: #222222;
     }
-    /* 버튼은 밝은 배경 + 어두운 글자로 */
+    /* 버튼: 연한 노란 배경 + 어두운 글자 + 테두리 */
     .stApp button, .stApp button * {
         color: #222222 !important;
-        background-color: #fff5f7;
+        background-color: #fff8e1;
     }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+    .stApp button {
+        border: 1px solid #FFC107;
+    }
 
-# 3. 앱 제목 표시
-st.title("🌟 두근두근 급식실")
-st.subheader("12월 3일(목) 점심 메뉴 하트 순위")
-
-# 4. 메뉴 목록 (메뉴 이름: 그림 주소)
-menus = {
-    "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
-    "꿀호떡": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
-    "설렁탕": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
-    "고등어무조림": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
-    "시금치나물": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
-    "미트볼데리야끼볶음": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
-    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
-}
-
-# 5. 하트 수 저장하기 (처음 한 번만 0으로 만들기)
-if "hearts" not in st.session_state:
-    st.session_state["hearts"] = {menu: 0 for menu in menus}
-
-
-# 6. 버튼을 눌렀을 때 실행될 함수
-def add_heart(menu_name):
-    # 해당 메뉴의 하트 수를 1 증가시킨다.
-    st.session_state["hearts"][menu_name] += 1
-
-
-# 7. 하트 수가 많은 순서대로 메뉴 정렬하기
-hearts = st.session_state["hearts"]
-# sorted: 정렬 함수. key로 기준을 정하고, 하트 수에 -를 붙여서 큰 수가 앞에 오게 해.
-# 하트 수가 같으면 원래 메뉴 순서가 유지돼.
-sorted_menus = sorted(menus.keys(), key=lambda m: -hearts[m])
-
-# 가장 많은 하트 수와 가장 적은 하트 수 구하기
-max_heart = max(hearts.values())
-min_heart = min(hearts.values())
-
-# 8. 순위대로 한 줄씩 보여 주기
-rank = 0            # 현재 순위
-prev_count = None   # 바로 앞 메뉴의 하트 수 (동점 확인용)
-
-for index, menu in enumerate(sorted_menus):
-    count = hearts[menu]
-
-    # 앞 메뉴와 하트 수가 다를 때만 순위를 index+1로 갱신 (같으면 공동 순위)
-    if count != prev_count:
-        rank = index + 1
-    prev_count = count
-
-    # 왕관/울음 표정 정하기
-    # 모든 메뉴의 하트 수가 같으면(예: 처음 0개) 표시하지 않아.
-    icon = ""
-    if max_heart != min_heart:
-        if count == max_heart:
-            icon = "👑"   # 하트가 가장 많은 메뉴
-        elif count == min_heart:
-            icon = "😭"   # 하트가 가장 적은 메뉴
-
-    # 한 줄을 네 칸으로 나누기 (순위 / 그림 / 메뉴 이름 / 하트 버튼)
-    col_rank, col_img, col_name, col_btn = st.columns(
-        [0.8, 1, 2, 1.5], vertical_alignment="center"
-    )
-
-    with col_rank:
-        st.markdown(f"### {rank}위")
-
-    with col_img:
-        st.image(menus[menu], use_container_width=True)
-
-    with col_name:
-        st.markdown(f"**{icon} {menu}**")
-
-    with col_btn:
-        st.button(
-            f"❤️ {count}",
-            key=f"btn_{menu}",
-            on_click=add_heart,
-            args=(menu,),
-        )
+    /* 빛나는 효과 정의: 그림자가 커졌다 작아졌다 반복 */
+    @keyframes pink-glow {
+        0%, 100% { box-shadow: 0 0 6px #ff69b4, 0 0 12px #ff69b4; }
+        50%      { box-shadow: 0 0 16px #ff1493, 0 0 32px #ff69b4; }
+    }
+    /* 이름이 top_ 으로 시작하는 줄(=1등 줄)만 핑크 테두리 + 빛나게 */
+    [class*="st-key-top_"] {
+        border: 3px solid #ff69b4;
+        border-radius: 16px;
+        padding: 8px;
+        background-color: #fff0f6;
+        animation: pink-glow 1.5s 
