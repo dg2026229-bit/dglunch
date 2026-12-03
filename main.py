@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱 (세 번째 코드에서 배경만 흰색 + 노란 별로 변경)
+# 두근두근 급식실 - 스트림릿 앱 (순위 + 별 배경 + 왕관/울음 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -7,25 +7,30 @@ import streamlit as st
 # 1. 페이지 기본 설정
 st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
-# 2. 흰 배경에 노란 별 무늬 만들기 (CSS)
-# CSS는 웹페이지를 꾸미는 언어야. 노란 별(★)을 그린 작은 그림을 타일처럼 반복해.
-# (주소 안에서는 #을 %23으로 써야 해서 노란색 #FFC107을 %23FFC107로 적었어.)
+# 2. 별이 반짝이는 밤하늘 배경 만들기 (CSS)
+# CSS는 웹페이지를 꾸미는 언어야. 작은 하얀 점(별)을 여러 개 겹쳐서 타일처럼 반복해.
 st.markdown(
     """
     <style>
-    /* 앱 전체 배경: 흰색 + 노란 별 무늬 */
+    /* 앱 전체 배경: 어두운 하늘색 + 별 점들 */
     .stApp {
-        background-color: #ffffff;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ctext x='20' y='40' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='120' y='90' font-size='16' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='60' y='150' font-size='18' fill='%23FFC107'%3E★%3C/text%3E%3Ctext x='160' y='180' font-size='22' fill='%23FFC107'%3E★%3C/text%3E%3C/svg%3E");
+        background-color: #0b1033;
+        background-image:
+            radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+            radial-gradient(2px 2px at 60px 120px, #ffe9a8, transparent),
+            radial-gradient(1.5px 1.5px at 110px 60px, #ffffff, transparent),
+            radial-gradient(2px 2px at 150px 160px, #ffffff, transparent),
+            radial-gradient(1.5px 1.5px at 180px 20px, #ffe9a8, transparent),
+            radial-gradient(1px 1px at 90px 180px, #ffffff, transparent);
         background-size: 200px 200px;
     }
     /* 윗부분 헤더를 투명하게 */
     [data-testid="stHeader"] {
         background: transparent;
     }
-    /* 글자를 어두운 색으로 (흰 배경에서 잘 보이도록) */
+    /* 글자를 밝은 색으로 (어두운 배경에서 잘 보이도록) */
     .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span, .stApp div {
-        color: #222222;
+        color: #ffffff;
     }
     /* 버튼은 밝은 배경 + 어두운 글자로 */
     .stApp button, .stApp button * {
@@ -74,4 +79,44 @@ max_heart = max(hearts.values())
 min_heart = min(hearts.values())
 
 # 8. 순위대로 한 줄씩 보여 주기
-rank
+rank = 0            # 현재 순위
+prev_count = None   # 바로 앞 메뉴의 하트 수 (동점 확인용)
+
+for index, menu in enumerate(sorted_menus):
+    count = hearts[menu]
+
+    # 앞 메뉴와 하트 수가 다를 때만 순위를 index+1로 갱신 (같으면 공동 순위)
+    if count != prev_count:
+        rank = index + 1
+    prev_count = count
+
+    # 왕관/울음 표정 정하기
+    # 모든 메뉴의 하트 수가 같으면(예: 처음 0개) 표시하지 않아.
+    icon = ""
+    if max_heart != min_heart:
+        if count == max_heart:
+            icon = "👑"   # 하트가 가장 많은 메뉴
+        elif count == min_heart:
+            icon = "😭"   # 하트가 가장 적은 메뉴
+
+    # 한 줄을 네 칸으로 나누기 (순위 / 그림 / 메뉴 이름 / 하트 버튼)
+    col_rank, col_img, col_name, col_btn = st.columns(
+        [0.8, 1, 2, 1.5], vertical_alignment="center"
+    )
+
+    with col_rank:
+        st.markdown(f"### {rank}위")
+
+    with col_img:
+        st.image(menus[menu], use_container_width=True)
+
+    with col_name:
+        st.markdown(f"**{icon} {menu}**")
+
+    with col_btn:
+        st.button(
+            f"❤️ {count}",
+            key=f"btn_{menu}",
+            on_click=add_heart,
+            args=(menu,),
+        )
