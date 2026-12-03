@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱
+# 두근두근 급식실 - 스트림릿 앱 (메뉴 그림 추가 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -11,20 +11,23 @@ st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 st.title("두근두근 급식실")
 st.subheader("12월 3일(목) 점심 메뉴")
 
-# 3. 메뉴 목록 (리스트에 문자열로 저장)
-menus = [
-    "친환경잡곡밥",
-    "꿀호떡",
-    "설렁탕",
-    "고등어무조림",
-    "시금치나물",
-    "미트볼데리야끼볶음",
-    "배추김치",
-]
+# 3. 메뉴 목록
+# 딕셔너리는 "이름: 값" 짝으로 저장하는 방법이야.
+# 여기서는 "메뉴 이름: 그림 주소" 짝으로 저장했어.
+menus = {
+    "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
+    "꿀호떡": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
+    "설렁탕": "https://greatsong.github.io/screens/meal/d/5e8289afa5.webp",
+    "고등어무조림": "https://greatsong.github.io/screens/meal/d/99642e7234.webp",
+    "시금치나물": "https://greatsong.github.io/screens/meal/d/84e0a53dd7.webp",
+    "미트볼데리야끼볶음": "https://greatsong.github.io/screens/meal/d/9a1ecd6e01.webp",
+    "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
+}
 
 # 4. 하트 수 저장하기
 # st.session_state는 버튼을 눌러 화면이 새로고침되어도 값을 기억해 주는 저장 공간이야.
 # 처음 실행할 때만 "hearts"가 없으므로, 모든 메뉴의 하트 수를 0으로 만들어 둔다.
+# (딕셔너리를 for문에 쓰면 메뉴 이름(key)이 하나씩 나와.)
 if "hearts" not in st.session_state:
     st.session_state["hearts"] = {menu: 0 for menu in menus}
 
@@ -36,16 +39,21 @@ def add_heart(menu_name):
 
 
 # 6. 메뉴를 한 줄씩 보여 주기
-for menu in menus:
-    # 한 줄을 두 칸으로 나눈다. (왼쪽: 메뉴 이름, 오른쪽: 하트 버튼)
-    col1, col2 = st.columns([3, 2])
+# .items()를 쓰면 메뉴 이름과 그림 주소를 한 번에 꺼낼 수 있어.
+for menu, image_url in menus.items():
+    # 한 줄을 세 칸으로 나눈다. (그림 / 메뉴 이름 / 하트 버튼)
+    col_img, col_name, col_btn = st.columns([1, 2, 1.5], vertical_alignment="center")
 
-    # 왼쪽 칸: 메뉴 이름을 글자로 보여 주기
-    with col1:
-        st.write(f"🍽️ {menu}")
+    # 왼쪽 칸: 메뉴 그림 보여 주기 (use_container_width: 칸 너비에 맞춰 크기 조절)
+    with col_img:
+        st.image(image_url, use_container_width=True)
+
+    # 가운데 칸: 메뉴 이름을 글자로 보여 주기
+    with col_name:
+        st.write(f"**{menu}**")
 
     # 오른쪽 칸: 하트 버튼 (버튼 글자에 현재 하트 수 표시)
-    with col2:
+    with col_btn:
         count = st.session_state["hearts"][menu]
         st.button(
             f"❤️ {count}",
