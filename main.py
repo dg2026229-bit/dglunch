@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱 (오류 줄인 버전: 흰 배경 + 노란 별 + 1등 핑크 테두리)
+# 두근두근 급식실 - 스트림릿 앱 (흰 배경 + 노란 별 + 1등 핑크 테두리)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -106,4 +106,7 @@ for index, menu in enumerate(sorted_menus):
             icon = "😭"
 
     # 한 줄을 네 칸으로 나누기 (순위 / 그림 / 메뉴 이름 / 하트 버튼)
-    col_rank, col_img, col_name, col_btn = st.columns([1, 1.
+    col_rank, col_img, col_name, col_btn = st.columns([1, 1.2, 2, 1.5])
+
+    with col_rank:
+        # 
