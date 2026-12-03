@@ -1,5 +1,5 @@
 # main.py
-# 두근두근 급식실 - 스트림릿 앱 (세 번째 코드 + 1등 핑크 테두리)
+# 두근두근 급식실 - 스트림릿 앱 (순위 + 별 배경 + 왕관/울음 + 사진 클릭 시 재료 보기)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -8,10 +8,7 @@ import streamlit as st
 st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
 # 2. 꾸미기 (CSS)
-# CSS는 웹페이지를 꾸미는 언어야.
-# - 배경: 어두운 밤하늘 + 별 점들
-# - 1등 줄: 안에 'top-marker'라는 보이지 않는 표시가 있으면 핑크 테두리를 둘러 줘.
-#   (:has() 는 "안에 ~가 들어 있는 상자"를 찾는 CSS 문법이야.)
+# CSS는 웹페이지를 꾸미는 언어야. 별이 있는 밤하늘 배경과 재료 상자를 꾸며 줘.
 st.markdown(
     """
     <style>
@@ -31,7 +28,7 @@ st.markdown(
     [data-testid="stHeader"] {
         background: transparent;
     }
-    /* 글자를 밝은 색으로 */
+    /* 글자를 밝은 색으로 (어두운 배경에서 잘 보이도록) */
     .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span, .stApp div {
         color: #ffffff;
     }
@@ -41,11 +38,28 @@ st.markdown(
         background-color: #fff5f7;
     }
 
-    /* 1등 줄: 핑크색 테두리 */
-    div[data-testid="stHorizontalBlock"]:has(.top-marker) {
-        border: 3px solid #ff69b4;
-        border-radius: 16px;
-        padding: 8px;
+    /* 사진 + 이름 부분(눌러서 재료를 펼치는 곳) */
+    details.menu-info summary {
+        cursor: pointer;            /* 마우스를 올리면 손가락 모양 */
+        display: flex;
+        align-items: center;        /* 사진과 이름을 세로 가운데 정렬 */
+        gap: 12px;
+        list-style: none;           /* 기본 화살표 숨기기 */
+    }
+    details.menu-info summary::-webkit-details-marker {
+        display: none;
+    }
+    details.menu-info img {
+        width: 90px;
+        border-radius: 10px;
+    }
+    /* 펼쳐지는 재료 상자 */
+    details.menu-info .ingredients {
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.15);
+        font-size: 14px;
     }
     </style>
     """,
@@ -55,6 +69,7 @@ st.markdown(
 # 3. 앱 제목 표시
 st.title("🌟 두근두근 급식실")
 st.subheader("12월 3일(목) 점심 메뉴 하트 순위")
+st.caption("👆 음식 사진을 누르면 재료를 볼 수 있어요!")
 
 # 4. 메뉴 목록 (메뉴 이름: 그림 주소)
 menus = {
@@ -67,32 +82,12 @@ menus = {
     "배추김치": "https://greatsong.github.io/screens/meal/d/5c64fa15e3.webp",
 }
 
-# 5. 하트 수 저장하기 (처음 한 번만 0으로 만들기)
-if "hearts" not in st.session_state:
-    st.session_state["hearts"] = {menu: 0 for menu in menus}
-
-
-# 6. 버튼을 눌렀을 때 실행될 함수
-def add_heart(menu_name):
-    # 해당 메뉴의 하트 수를 1 증가시킨다.
-    st.session_state["hearts"][menu_name] += 1
-
-
-# 7. 하트 수가 많은 순서대로 메뉴 정렬하기
-hearts = st.session_state["hearts"]
-# 하트 수에 -를 붙여서 큰 수가 앞에 오게 정렬해. (같으면 원래 순서 유지)
-sorted_menus = sorted(menus.keys(), key=lambda m: -hearts[m])
-
-# 가장 많은 하트 수와 가장 적은 하트 수 구하기
-max_heart = max(hearts.values())
-min_heart = min(hearts.values())
-
-# 8. 순위대로 한 줄씩 보여 주기
-rank = 0            # 현재 순위
-prev_count = None   # 바로 앞 메뉴의 하트 수 (동점 확인용)
-
-for index, menu in enumerate(sorted_menus):
-    count = hearts[menu]
-
-    # 앞 메뉴와 하트 수가 다를 때만 순위를 갱신 (같으면 공동 순위)
-    if count
+# 4-2. 메뉴별 재료 (메뉴 이름: 재료 글자)
+# 일반적인 조리법을 바탕으로 적은 예시야. 실제 급식 재료와 다를 수 있어.
+ingredients = {
+    "친환경잡곡밥": "쌀, 보리, 현미, 찹쌀, 검정콩",
+    "꿀호떡": "밀가루, 꿀, 설탕, 견과류, 효모",
+    "설렁탕": "소뼈, 소고기, 대파, 소금, 마늘",
+    "고등어무조림": "고등어, 무, 대파, 고춧가루, 간장, 마늘",
+    "시금치나물": "시금치, 참기름, 마늘, 소금, 깨",
+    "미트볼데리야끼볶음": "미트볼(돼지고기·소고기), 데리야끼소
