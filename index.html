@@ -5,9 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>두근두근 급식실</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
-    button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+    html { min-height: 100%; background: linear-gradient(180deg, #ffd6e7 0%, #ecd9ff 55%, #d9ccff 100%) fixed; }
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px 100px; color: #5a3570; }
+    h1 { text-align: center; font-size: 36px; color: #fff;
+         text-shadow: 1px 1px 0 #d98cc4, 2px 2px 0 #c67bbd, 3px 3px 0 #ae6ab4, 4px 4px 0 #955aa8, 6px 7px 10px rgba(80, 40, 110, 0.35); }
+    #info, .row span.name { font-weight: 700; text-shadow: 1px 1px 0 #fff, 2px 2px 0 #d8b4e8, 3px 3px 5px rgba(90, 50, 120, 0.25); }
+    .row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+           padding: 12px 16px; margin-bottom: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.55);
+           box-shadow: 0 4px 0 #d3b5e6, 0 7px 12px rgba(90, 50, 120, 0.15); }
+    .name { flex: 1; font-size: 18px; cursor: help; }
+    .tip { position: absolute; left: 16px; top: calc(100% - 4px); z-index: 1; max-width: 80%;
+           padding: 10px 14px; border-radius: 10px; background: #5a3570; color: #fff; font-size: 14px;
+           visibility: hidden; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+    .name:hover + .tip, .name:focus + .tip { visibility: visible; opacity: 1; }
+    button { font-size: 16px; padding: 6px 14px; border-radius: 20px; border: 1px solid #e3bfe0; background: #fff;
+             color: #5a3570; cursor: pointer; box-shadow: 0 3px 0 #d79fcb; text-shadow: 1px 1px 1px #e8c4e0; }
+    button:active { transform: translateY(3px); box-shadow: none; }
   </style>
 </head>
 <body>
@@ -67,6 +80,31 @@
       return day === ymd(new Date()) ? `오늘(${date}) 점심입니다.` : `오늘은 급식이 없어 최근 급식(${date})을 보여 줍니다.`;
     }
 
+    // 메뉴 이름에 들어 있는 낱말로 설명을 고른다. 위에 있는 것부터 확인한다
+    const DESCRIPTIONS = [
+      [["볶음밥"], "🍳 밥을 여러 재료와 함께 기름에 볶은 음식이에요."],
+      [["비빔밥"], "🥗 밥에 나물과 양념을 넣어 비벼 먹는 음식이에요."],
+      [["떡볶이"], "🌶️ 떡을 양념에 끓이거나 볶은 음식이에요."],
+      [["김치찌개", "된장찌개", "찌개"], "🍲 국물을 자작하게 잡고 재료를 넣어 끓인 음식이에요."],
+      [["국", "탕"], "🥣 재료를 물에 넣고 끓인 국물 음식이에요."],
+      [["김치", "깍두기"], "🥬 채소를 양념해 발효시킨 음식이에요."],
+      [["튀김", "까스", "가스", "강정", "탕수"], "🍤 재료에 옷을 입혀 기름에 튀긴 바삭한 음식이에요."],
+      [["구이"], "🔥 재료를 불이나 열에 구운 음식이에요."],
+      [["볶음"], "🥘 재료를 기름이나 양념에 볶은 음식이에요."],
+      [["조림"], "🍯 양념 국물이 배어들도록 졸인 음식이에요."],
+      [["찜"], "♨️ 김이나 적은 국물로 푹 익힌 음식이에요."],
+      [["무침", "나물", "생채"], "🌿 재료를 양념에 버무린 반찬이에요."],
+      [["샐러드"], "🥗 채소나 과일에 소스를 곁들인 음식이에요."],
+      [["면", "국수", "우동", "스파게티", "파스타"], "🍜 면을 주재료로 만든 음식이에요."],
+      [["밥"], "🍚 곡물로 지은 든든한 주식이에요."],
+      [["우유", "주스", "쥬스", "에이드"], "🥤 식사와 함께 마시는 음료예요."],
+    ];
+
+    function describe(menu) {
+      const found = DESCRIPTIONS.find(([words]) => words.some(word => menu.includes(word)));
+      return found ? found[1] : "🍽️ 아직 설명이 준비되지 않은 메뉴예요.";
+    }
+
     let hearts = null;   // 시트에서 읽어 온 메뉴별 하트 수 (아직 못 읽었으면 null)
 
     // 시트에서 하트 수를 읽고 화면을 다시 그린다
@@ -82,14 +120,23 @@
       for (const menu of meal.menus) {
         const row = document.createElement("div");
         row.className = "row";
-        row.innerHTML = `<span>${menu}</span>`;
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.tabIndex = 0;   // 휴대폰에서는 이름을 눌러 설명을 볼 수 있다
+        name.textContent = menu;
+
+        const tip = document.createElement("span");
+        tip.className = "tip";
+        tip.textContent = describe(menu);
+
         const button = document.createElement("button");
         button.textContent = `❤️ ${hearts ? hearts[menu] || 0 : "-"}`;
         button.onclick = async () => {
           const result = await callSheet({ date: meal.day, menu: menu });   // 저장
           if (result.ok) await loadHearts(meal);                            // 저장된 수를 다시 읽기
         };
-        row.append(button);
+        row.append(name, tip, button);
         box.append(row);
       }
     }
